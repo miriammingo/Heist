@@ -175,5 +175,31 @@ public class HeistSessionManager : MonoBehaviour
         roomMemory.TryGetValue(roomId, out RoomStats stats);
         return stats;
     }
+
+    public string GetMostVisitedRoom()
+    {
+        string mostVisitedRoom = null;
+
+        int maxAttempts = 0;
+        float maxTime = -1f;
+
+        foreach (var room in roomMemory)
+        {
+            RoomStats stats = room.Value;
+
+            if (stats.Attempts > maxAttempts ||
+                (stats.Attempts == maxAttempts &&
+                 stats.Attempts > 0 &&
+                 stats.TotalTime > maxTime))
+            {
+                mostVisitedRoom = room.Key;
+
+                maxAttempts = stats.Attempts;
+                maxTime = stats.TotalTime;
+            }
+        }
+
+        return mostVisitedRoom;
+    }
 }
 

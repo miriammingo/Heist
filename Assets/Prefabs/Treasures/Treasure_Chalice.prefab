@@ -153,3 +153,4 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TreasurePickup
   treasureName: Golden Chalice
+  treasureValue: 2000

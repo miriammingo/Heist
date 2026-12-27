@@ -3,6 +3,7 @@ using UnityEngine;
 public class TreasurePickup : MonoBehaviour
 {
     [SerializeField] private string treasureName = "Starlight Diamond";
+    [SerializeField] private int treasureValue = 1000;
 
     private PlayerTreasureInventory nearbyPlayer;
     private HeistHUD hud;
@@ -14,8 +15,7 @@ public class TreasurePickup : MonoBehaviour
 
     private void OnTriggerEnter2D(Collider2D other)
     {
-        PlayerTreasureInventory inventory =
-            other.GetComponent<PlayerTreasureInventory>();
+        PlayerTreasureInventory inventory = other.GetComponent<PlayerTreasureInventory>();
 
         if (inventory != null)
         {
@@ -51,7 +51,7 @@ public class TreasurePickup : MonoBehaviour
         if (nearbyPlayer != null &&
             Input.GetKeyDown(KeyCode.E))
         {
-            nearbyPlayer.CollectTreasure(treasureName);
+            nearbyPlayer.CollectTreasure(treasureName, treasureValue);
 
             if (hud != null)
             {

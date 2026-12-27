@@ -8,12 +8,20 @@ public class HeistHUD : MonoBehaviour
     [SerializeField] private TMP_Text treasureCounter;
     [SerializeField] private GameObject winPanel;
 
-    // NEW: the texts of the result panel, so the same panel can also say "CAUGHT!".
+    // the texts of the result panel, so the same panel can also say "CAUGHT!".
     [SerializeField] private TMP_Text resultTitle;
     [SerializeField] private TMP_Text resultSubtitle;
     [SerializeField] private TMP_Text resultButtonText;
 
-    // NEW: true while the win/lose panel is on screen.
+    [Header("Score UI")]
+    [SerializeField] private GameObject scoreSection;
+    [SerializeField] private TMP_Text treasureScoreText;
+    [SerializeField] private TMP_Text attemptBonusText;
+    [SerializeField] private TMP_Text timeBonusText;
+    [SerializeField] private TMP_Text finalScoreText;
+    [SerializeField] private TMP_Text bestScoreText;
+
+    // true while the win/lose panel is on screen.
     public bool IsResultShown => winPanel != null && winPanel.activeSelf;
 
     private void Awake()
@@ -48,31 +56,51 @@ public class HeistHUD : MonoBehaviour
         HideInteraction();
 
         if (resultTitle != null)
-            resultTitle.text = "HEIST COMPLETE";
+            resultTitle.text = "HEIST COMPLETE!";
 
         if (resultSubtitle != null)
-            resultSubtitle.text =
-                "You escaped with all the treasures!";
+            resultSubtitle.text = "You escaped with all the treasures.";
 
         if (resultButtonText != null)
             resultButtonText.text = "NEW HEIST";
+
+        ScoreManager score =
+            FindAnyObjectByType<ScoreManager>();
+
+        // Show the score section only if we have a score
+        if (scoreSection != null)
+            scoreSection.SetActive(score != null);
+
+        if (score != null)
+        {
+            if (treasureScoreText != null)
+                treasureScoreText.text = score.TreasurePoints.ToString("N0");
+
+            if (attemptBonusText != null)
+                attemptBonusText.text = "+" + score.AttemptBonus.ToString("N0");
+
+            if (timeBonusText != null)
+                timeBonusText.text = "+" + score.TimeBonus.ToString("N0");
+
+            if (finalScoreText != null)
+                finalScoreText.text = score.FinalScore.ToString("N0");
+
+            if (bestScoreText != null)
+                bestScoreText.text = "BEST SCORE · " + score.BestScore.ToString("N0");
+        }
 
         if (winPanel != null)
             winPanel.SetActive(true);
     }
 
-
-    // NEW: fail state. Reuses the result panel with a different message.
-
+    // fail state. Reuses the result panel with a different message.
     public void ShowCaught()
     {
         HideInteraction();
 
-        HeistSessionManager session =
-            HeistSessionManager.Instance;
+        HeistSessionManager session = HeistSessionManager.Instance;
 
-        bool finalAttempt =
-            session != null && session.IsLastAttempt;
+        bool finalAttempt = session != null && session.IsLastAttempt;
 
         if (resultTitle != null)
         {
@@ -98,6 +126,11 @@ public class HeistHUD : MonoBehaviour
         if (winPanel != null)
         {
             winPanel.SetActive(true);
+        }
+
+        if (scoreSection != null)
+        {
+            scoreSection.SetActive(false);
         }
     }
 

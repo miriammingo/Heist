@@ -9,18 +9,23 @@ public class PlayerTreasureInventory : MonoBehaviour
     public int TreasureCount => collectedTreasures.Count;
 
     public bool HasTreasure => TreasureCount > 0;
+    public int TotalTreasureValue { get; private set; }
 
-    // NEW: announced every time the thief picks up a treasure (Observer pattern).
-    // It sends the new total, so whoever listens knows how many treasures the thief has.
     public event Action<int> TreasureCollected;
 
-    public void CollectTreasure(string treasureName)
+
+    public void CollectTreasure(string treasureName, int treasureValue)
     {
         collectedTreasures.Add(treasureName);
 
-        Debug.Log("Got the " + treasureName + ". Like I was never here.");
+        TotalTreasureValue += treasureValue;
 
-        // NEW: tell everyone who is listening.
+        Debug.Log(
+            "Got the " + treasureName +
+            " | Value: " + treasureValue +
+            " | Total: " + TotalTreasureValue
+        );
+
         TreasureCollected?.Invoke(TreasureCount);
     }
 }

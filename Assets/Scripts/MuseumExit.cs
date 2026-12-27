@@ -93,6 +93,18 @@ public class MuseumExit : MonoBehaviour
     {
         hasWon = true;
 
+        // Calculate the score before finishing the attempt
+        ScoreManager scoreManager = FindAnyObjectByType<ScoreManager>();
+
+        if (scoreManager != null)
+        {
+            scoreManager.FinishHeist(nearbyPlayer.TotalTreasureValue);
+        }
+        else
+        {
+            Debug.LogWarning("ScoreManager not found in the scene.");
+        }
+
         HeistSessionManager.Instance?.MarkEscaped();
 
         Debug.Log("HEIST COMPLETE!");

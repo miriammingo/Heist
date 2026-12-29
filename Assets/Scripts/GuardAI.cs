@@ -84,6 +84,37 @@ public class GuardAI : MonoBehaviour
         }
     }
 
+    /// <summary>
+    /// Gives the guard a different patrol route. Returns false (and keeps the old one)
+    /// if the new route is not valid: it needs at least 2 points and no empty slots.
+    /// </summary>
+    public bool SetPatrolRoute(Transform[] newRoute)
+    {
+        if (newRoute == null || newRoute.Length < 2)
+        {
+            return false;
+        }
+
+        foreach (Transform point in newRoute)
+        {
+            if (point == null)
+            {
+                return false;
+            }
+        }
+
+        patrolPoints = newRoute;
+
+        // If it was already patrolling, start again with the new route.
+        if (CurrentState is PatrolState)
+        {
+            ChangeState(new PatrolState(this));
+        }
+
+        return true;
+    }
+
+
 
     /// <summary>Leaves the current state and enters the new one.</summary>
     public void ChangeState(IGuardState newState)

@@ -23,9 +23,7 @@ public class TreasurePickup : MonoBehaviour
 
             if (hud != null)
             {
-                hud.ShowInteraction(
-                    "Press [E] to steal the " + treasureName
-                );
+                hud.ShowInteraction("Press [E] to steal the " + treasureName);
             }
         }
     }

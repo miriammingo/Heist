@@ -5,6 +5,7 @@ using UnityEngine.SceneManagement;
 public class HeistHUD : MonoBehaviour
 {
     [SerializeField] private TMP_Text interactionText;
+    [SerializeField] private GameObject interactionPanel;
     [SerializeField] private TMP_Text treasureCounter;
     [SerializeField] private GameObject winPanel;
 
@@ -37,18 +38,31 @@ public class HeistHUD : MonoBehaviour
 
     public void ShowInteraction(string message)
     {
+        if (interactionText == null)
+            return;
+
         interactionText.text = message;
         interactionText.gameObject.SetActive(true);
+
+        if (interactionPanel != null)
+            interactionPanel.SetActive(true);
     }
 
     public void HideInteraction()
     {
-        interactionText.gameObject.SetActive(false);
+        if (interactionPanel != null)
+        {
+            interactionPanel.SetActive(false);
+        }
+        else if (interactionText != null)
+        {
+            interactionText.gameObject.SetActive(false);
+        }
     }
 
     public void SetTreasureCount(int count)
     {
-        treasureCounter.text = "Treasures found: " + count;
+        treasureCounter.text = "TREASURES " + count + " / 3";
     }
 
     public void ShowVictory()

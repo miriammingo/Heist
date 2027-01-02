@@ -153,3 +153,4 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TreasurePickup
   treasureName: Imperial Crown
+  treasureValue: 3000

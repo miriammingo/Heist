@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
+using UnityEngine.SceneManagement;
 
 public class PauseMenuController : MonoBehaviour
 {
@@ -106,6 +107,7 @@ public class PauseMenuController : MonoBehaviour
         session.RestartAttempt();
     }
 
+
     public void AbandonHeist()
     {
         if (!isPaused)
@@ -114,8 +116,9 @@ public class PauseMenuController : MonoBehaviour
         Time.timeScale = 1f;
         isPaused = false;
 
-        HeistSessionManager.Instance?.StartNewHeist();
+        SceneManager.LoadScene("MainMenu");
     }
+
 
     private void OnDestroy()
     {

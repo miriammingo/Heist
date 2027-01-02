@@ -41,6 +41,9 @@ public class HeistSessionManager : MonoBehaviour
 
     [SerializeField] private int maxAttempts = 5;
 
+    [Header("Room Memory")]
+    [SerializeField] private string startingRoomId = "Gallery_C";
+
     public int CurrentAttempt { get; private set; } = 1;
     public int MaxAttempts => maxAttempts;
     public bool IsLastAttempt => CurrentAttempt >= maxAttempts;
@@ -174,6 +177,36 @@ public class HeistSessionManager : MonoBehaviour
     {
         roomMemory.TryGetValue(roomId, out RoomStats stats);
         return stats;
+    }
+
+    public string GetMostVisitedRoom()
+    {
+        string mostVisitedRoom = null;
+
+        int maxAttempts = 0;
+        float maxTime = -1f;
+
+        foreach (var room in roomMemory)
+        {
+            // Ignore the room where the player always spawns
+            if (room.Key == startingRoomId)
+                continue;
+
+            RoomStats stats = room.Value;
+
+            if (stats.Attempts > maxAttempts ||
+                (stats.Attempts == maxAttempts &&
+                 stats.Attempts > 0 &&
+                 stats.TotalTime > maxTime))
+            {
+                mostVisitedRoom = room.Key;
+
+                maxAttempts = stats.Attempts;
+                maxTime = stats.TotalTime;
+            }
+        }
+
+        return mostVisitedRoom;
     }
 }
 

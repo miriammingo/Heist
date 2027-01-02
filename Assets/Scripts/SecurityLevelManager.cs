@@ -8,6 +8,7 @@ using UnityEngine;
 /// It LISTENS to PlayerTreasureInventory.TreasureCollected (Observer pattern).
 /// The reinforcements are normal Guard prefabs placed in the scene and disabled,
 /// so they use exactly the same AI as the other guards.
+/// ADAPTIVE: the 1st reinforcement patrols the room the thief visited the most in previous attempts.
 /// Put it on an empty object called "SecurityLevelManager" in the Museum scene.
 /// </summary>
 public class SecurityLevelManager : MonoBehaviour
@@ -18,9 +19,13 @@ public class SecurityLevelManager : MonoBehaviour
     [Tooltip("Number of treasures that turns on HIGH ALERT.")]
     [SerializeField] private int highAlertAt = 3;
 
-    // NEW: the "HIGH ALERT!" text on screen (disabled until it is needed).
+    // The "HIGH ALERT!" text on screen (disabled until it is needed).
     [Tooltip("UI object shown during HIGH ALERT.")]
     [SerializeField] private GameObject highAlertBanner;
+
+    [Header("Adaptive security")]
+    [Tooltip("Which route watches each room. The 1st reinforcement uses the one of the thief's favourite room.")]
+    [SerializeField] private RoomPatrolRoute[] roomRoutes;
 
     private PlayerTreasureInventory thief;
 
@@ -34,11 +39,58 @@ public class SecurityLevelManager : MonoBehaviour
             Debug.LogWarning("SecurityLevelManager: there is no Player in the scene.");
         }
 
-        // NEW: the banner always starts hidden.
+        // The banner always starts hidden.
         if (highAlertBanner != null)
         {
             highAlertBanner.SetActive(false);
         }
+    }
+
+    // Runs once per attempt, before the thief can move, so the choice
+    // only depends on the PREVIOUS attempts and never changes halfway.
+    private void Start()
+    {
+        AdaptFirstReinforcement();
+    }
+
+    /// <summary>Sends the 1st reinforcement to the room the thief visits the most.</summary>
+    private void AdaptFirstReinforcement()
+    {
+        if (reinforcements.Length == 0 || reinforcements[0] == null)
+        {
+            return;
+        }
+
+        HeistSessionManager session = HeistSessionManager.Instance;
+        string favouriteRoom = session != null ? session.GetMostVisitedRoom() : null;
+        if (favouriteRoom == null)
+        {
+            Debug.Log("[ADAPTIVE] No memory yet: default patrol.");
+            return;
+        }
+
+        Transform[] route = FindRouteFor(favouriteRoom);
+        if (reinforcements[0].SetPatrolRoute(route))
+        {
+            Debug.Log($"[ADAPTIVE] Favourite room: {favouriteRoom}. {reinforcements[0].name} will patrol it.");
+        }
+        else
+        {
+            Debug.Log($"[ADAPTIVE] {favouriteRoom} has no valid route: default patrol.");
+        }
+    }
+
+    private Transform[] FindRouteFor(string roomId)
+    {
+        foreach (RoomPatrolRoute roomRoute in roomRoutes)
+        {
+            if (roomRoute.RoomId == roomId)
+            {
+                return roomRoute.PatrolPoints;
+            }
+        }
+
+        return null;
     }
 
     // Start listening when this object is active, stop when it isn't.
@@ -58,7 +110,7 @@ public class SecurityLevelManager : MonoBehaviour
         }
     }
 
-    // NEW: when the attempt ends (caught or escaped), hide the banner so it doesn't cover the result panel.
+    // When the attempt ends (caught or escaped), hide the banner so it doesn't cover the result panel.
     private void Update()
     {
         if (highAlertBanner != null && highAlertBanner.activeSelf && IsAttemptOver())
@@ -129,14 +181,13 @@ public class SecurityLevelManager : MonoBehaviour
         IsHighAlert = true;
         Debug.Log("[SECURITY] HIGH ALERT!");
 
-        // NEW: show the banner.
         if (highAlertBanner != null)
         {
             highAlertBanner.SetActive(true);
         }
     }
 
-    // NEW: reads Miriam's session manager (without changing it) to know if this attempt has finished.
+    // Asks the session manager if this attempt has already finished.
     private static bool IsAttemptOver()
     {
         HeistSessionManager session = HeistSessionManager.Instance;

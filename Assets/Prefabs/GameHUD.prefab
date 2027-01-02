@@ -2563,6 +2563,9 @@ MonoBehaviour:
   timeBonusText: {fileID: 376957081575717374}
   finalScoreText: {fileID: 5990021974367382180}
   bestScoreText: {fileID: 7984629840970920283}
+  resultCard: {fileID: 2018908397441874172}
+  resultButton: {fileID: 4664638648708653818}
+  resultDivider: {fileID: 6408430986420610215}
 --- !u!114 &2381409142758243562
 MonoBehaviour:
   m_ObjectHideFlags: 0
